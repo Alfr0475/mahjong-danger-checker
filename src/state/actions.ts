@@ -1,0 +1,18 @@
+import type { Tile, Meld, OpponentId, ActiveTab, OverlayType, GameSettings } from '../types'
+
+export type Action =
+  | { type: 'ADD_TILE_TO_HAND'; tile: Tile }
+  | { type: 'REMOVE_TILE_FROM_HAND'; index: number }
+  | { type: 'ADD_DISCARD'; opponentId: OpponentId; tile: Tile }
+  | { type: 'ADD_MELD'; opponentId: OpponentId; meld: Meld }
+  | { type: 'SET_RIICHI'; opponentId: OpponentId; riichiDiscard: Tile }
+  | { type: 'CLEAR_RIICHI'; opponentId: OpponentId }
+  | { type: 'NUKE_NORTH'; opponentId: OpponentId }
+  | { type: 'NUKE_NORTH_SELF' }
+  | { type: 'ADD_DORA_INDICATOR'; tile: Tile }
+  | { type: 'REMOVE_DORA_INDICATOR'; index: number }
+  | { type: 'UPDATE_SETTINGS'; settings: GameSettings }
+  | { type: 'RESET_GAME' }
+  | { type: 'SET_ACTIVE_TAB'; tab: ActiveTab }
+  | { type: 'OPEN_OVERLAY'; overlay: OverlayType }
+  | { type: 'CLOSE_OVERLAY' }
