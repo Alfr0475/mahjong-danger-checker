@@ -1,10 +1,12 @@
-import type { HandEstimationResult } from '../types'
+import type { HandEstimationResult, OpponentId } from '../types'
+import { getPositionLabel } from '../logic/tiles'
 
 interface EstimationPanelProps {
   estimationResults: HandEstimationResult[]
+  players: 3 | 4
 }
 
-export default function EstimationPanel({ estimationResults }: EstimationPanelProps) {
+export default function EstimationPanel({ estimationResults, players }: EstimationPanelProps) {
   const relevant = estimationResults.filter(r => r.possibleHands.length > 0)
 
   if (relevant.length === 0) return null
@@ -15,7 +17,9 @@ export default function EstimationPanel({ estimationResults }: EstimationPanelPr
       <div className="space-y-3">
         {relevant.map(result => (
           <div key={result.opponentId}>
-            <p className="text-xs font-bold text-gray-600 mb-1">相手{result.opponentId}</p>
+            <p className="text-xs font-bold text-gray-600 mb-1">
+              {getPositionLabel(result.opponentId as OpponentId, players)}
+            </p>
             <ul className="space-y-1">
               {result.possibleHands.map((hand, i) => (
                 <li key={i} className="text-xs">

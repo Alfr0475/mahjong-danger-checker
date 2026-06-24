@@ -162,11 +162,17 @@ export function reducer(state: AppState, action: Action): AppState {
       return updated
     }
 
-    case 'ADD_MELD':
-      return updateOpponent(state, action.opponentId, opp => ({
+    case 'ADD_MELD': {
+      const withMeld = updateOpponent(state, action.opponentId, opp => ({
         ...opp,
         melds: [...opp.melds, action.meld],
       }))
+      // 鳴き後はその相手が打牌するので手番をその相手に移す
+      if (state.currentTurn !== null) {
+        return { ...withMeld, currentTurn: action.opponentId, activeTab: action.opponentId }
+      }
+      return withMeld
+    }
 
     case 'SET_RIICHI':
       return updateOpponent(state, action.opponentId, opp => ({

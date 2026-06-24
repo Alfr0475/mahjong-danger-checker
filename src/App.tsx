@@ -96,7 +96,10 @@ export default function App() {
             />
           ) : null}
 
-          <EstimationPanel estimationResults={computed.estimationResults} />
+          <EstimationPanel
+            estimationResults={computed.estimationResults}
+            players={gameState.settings.players}
+          />
         </div>
 
         {overlay.kind === 'tile-detail' && (() => {
