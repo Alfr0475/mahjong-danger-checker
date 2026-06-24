@@ -108,7 +108,8 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'ADD_TILE_TO_HAND': {
       const hand = state.gameState.myHand
-      if (hand.length >= 13) return state
+      const limit = state.currentTurn === 'self' ? 14 : 13
+      if (hand.length >= limit) return state
       return {
         ...state,
         gameState: { ...state.gameState, myHand: [...hand, action.tile] },
