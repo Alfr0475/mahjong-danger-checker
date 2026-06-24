@@ -1,9 +1,117 @@
-import type { OpponentData, Tile, VisibleTileCount, RiichiSafetyResult } from '../types'
+import type { GameState, OpponentData, RiichiSafetyResult, SafetyLabel, Suit, Tile, VisibleTileCount } from '../types'
+import { tileKey, getSujiNumbers, getVisible, countVisibleTiles } from './tiles'
+
+const LABEL_SCORE: Record<SafetyLabel, number> = {
+  'safe': 0,
+  'no-chance': 1,
+  'suji': 2,
+  'one-chance': 3,
+  'honor-danger': 4,
+  'danger': 5,
+}
+
+function worstLabel(a: SafetyLabel, b: SafetyLabel): SafetyLabel {
+  return LABEL_SCORE[a] >= LABEL_SCORE[b] ? a : b
+}
+
+function isNoChance(suit: Suit, n: number, visible: VisibleTileCount): boolean {
+  if (suit === 'z') return getVisible(suit, n, visible) >= 4
+
+  const v = (x: number) => getVisible(suit, x, visible)
+
+  if (v(n) >= 4) return true
+  // right outer of ryanmen (n-2)(n-1): X=n-1, need n>=3
+  if (n >= 3 && v(n - 1) >= 4) return true
+  // left outer of ryanmen (n+1)(n+2): X=n+1, need n<=7
+  if (n <= 7 && v(n + 1) >= 4) return true
+  // right outer of ryanmen (n-3)(n-2): X=n-2, need n>=4
+  if (n >= 4 && v(n - 2) >= 4) return true
+  // left outer of ryanmen (n+1)(n+2) via X=n+2: need n<=6
+  if (n <= 6 && v(n + 2) >= 4) return true
+
+  return false
+}
+
+function isOneChance(suit: Suit, n: number, visible: VisibleTileCount): boolean {
+  if (suit === 'z') return false
+
+  const v = (x: number) => getVisible(suit, x, visible)
+
+  if (n >= 3 && v(n - 1) >= 3) return true
+  if (n <= 7 && v(n + 1) >= 3) return true
+  if (n >= 4 && v(n - 2) >= 3) return true
+  if (n <= 6 && v(n + 2) >= 3) return true
+
+  return false
+}
+
+function calcSafetyLabel(
+  tile: Tile,
+  opponent: OpponentData,
+  visible: VisibleTileCount,
+): SafetyLabel {
+  // 1. 現物
+  if (opponent.discards.some(d => tileKey(d) === tileKey(tile))) return 'safe'
+
+  const { suit, number: n } = tile
+
+  // 2. ノーチャンス
+  if (isNoChance(suit, n, visible)) return 'no-chance'
+
+  // 3. スジ（字牌には適用しない）
+  if (suit !== 'z' && opponent.riichiDiscard?.suit === suit) {
+    const sujiNums = getSujiNumbers(opponent.riichiDiscard.number)
+    if (sujiNums.includes(n)) return 'suji'
+  }
+
+  // 4. ワンチャンス
+  if (isOneChance(suit, n, visible)) return 'one-chance'
+
+  // 5. 字牌
+  if (suit === 'z') return 'honor-danger'
+
+  // 6. その他
+  return 'danger'
+}
+
+function labelToReason(label: SafetyLabel, opponentId: string): string {
+  const labelName: Record<SafetyLabel, string> = {
+    'safe': '現物',
+    'no-chance': 'ノーチャンス',
+    'suji': 'スジ',
+    'one-chance': 'ワンチャンス',
+    'honor-danger': '字牌危険',
+    'danger': '危険牌',
+  }
+  return `相手${opponentId}（リーチ）への${labelName[label]}`
+}
 
 export function calcRiichiSafety(
-  _opponent: OpponentData,
-  _myHand: Tile[],
-  _visible: VisibleTileCount,
+  tile: Tile,
+  state: GameState,
+  visible: VisibleTileCount,
 ): RiichiSafetyResult[] {
-  return []
+  const riichiOpponents = state.opponents.filter(o => o.isRiichi)
+  if (riichiOpponents.length === 0) return []
+
+  return riichiOpponents.map(opp => {
+    const label = calcSafetyLabel(tile, opp, visible)
+    return {
+      opponentId: opp.id,
+      label,
+      reason: labelToReason(label, opp.id),
+    }
+  })
 }
+
+export function calcAllTilesSafety(
+  state: GameState,
+): { tile: Tile; results: RiichiSafetyResult[] }[] {
+  const visible = countVisibleTiles(state)
+  return state.myHand.map(tile => ({
+    tile,
+    results: calcRiichiSafety(tile, state, visible),
+  }))
+}
+
+export { worstLabel, LABEL_SCORE }

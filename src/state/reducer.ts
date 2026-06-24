@@ -30,26 +30,129 @@ export const initialState: AppState = {
   overlay: { kind: 'none' },
 }
 
+function updateOpponent(
+  state: AppState,
+  id: string,
+  updater: (opp: OpponentData) => OpponentData,
+): AppState {
+  return {
+    ...state,
+    gameState: {
+      ...state.gameState,
+      opponents: state.gameState.opponents.map(opp =>
+        opp.id === id ? updater(opp) : opp
+      ),
+    },
+  }
+}
+
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'RESET_GAME':
       return { ...initialState, gameState: initialGameState() }
+
     case 'SET_ACTIVE_TAB':
       return { ...state, activeTab: action.tab }
+
     case 'OPEN_OVERLAY':
       return { ...state, overlay: action.overlay }
+
     case 'CLOSE_OVERLAY':
       return { ...state, overlay: { kind: 'none' } }
+
     case 'UPDATE_SETTINGS': {
       const playersChanged = action.settings.players !== state.gameState.settings.players
-      if (playersChanged) {
-        return state
-      }
+      if (playersChanged) return state
       return {
         ...state,
         gameState: { ...state.gameState, settings: action.settings },
       }
     }
+
+    case 'ADD_TILE_TO_HAND': {
+      const hand = state.gameState.myHand
+      if (hand.length >= 13) return state
+      return {
+        ...state,
+        gameState: { ...state.gameState, myHand: [...hand, action.tile] },
+      }
+    }
+
+    case 'REMOVE_TILE_FROM_HAND': {
+      const hand = state.gameState.myHand
+      return {
+        ...state,
+        gameState: {
+          ...state.gameState,
+          myHand: hand.filter((_, i) => i !== action.index),
+        },
+      }
+    }
+
+    case 'ADD_DISCARD':
+      return updateOpponent(state, action.opponentId, opp => ({
+        ...opp,
+        discards: [...opp.discards, action.tile],
+      }))
+
+    case 'ADD_MELD':
+      return updateOpponent(state, action.opponentId, opp => ({
+        ...opp,
+        melds: [...opp.melds, action.meld],
+      }))
+
+    case 'SET_RIICHI':
+      return updateOpponent(state, action.opponentId, opp => ({
+        ...opp,
+        isRiichi: true,
+        riichiDiscard: action.riichiDiscard,
+      }))
+
+    case 'CLEAR_RIICHI':
+      return updateOpponent(state, action.opponentId, opp => ({
+        ...opp,
+        isRiichi: false,
+        riichiDiscard: null,
+      }))
+
+    case 'NUKE_NORTH':
+      return updateOpponent(state, action.opponentId, opp => ({
+        ...opp,
+        nukedNorthCount: opp.nukedNorthCount + 1,
+      }))
+
+    case 'NUKE_NORTH_SELF':
+      return {
+        ...state,
+        gameState: {
+          ...state.gameState,
+          myNukedNorth: state.gameState.myNukedNorth + 1,
+        },
+      }
+
+    case 'ADD_DORA_INDICATOR': {
+      const indicators = state.gameState.doraIndicators
+      if (indicators.length >= 5) return state
+      return {
+        ...state,
+        gameState: {
+          ...state.gameState,
+          doraIndicators: [...indicators, action.tile],
+        },
+      }
+    }
+
+    case 'REMOVE_DORA_INDICATOR': {
+      const indicators = state.gameState.doraIndicators
+      return {
+        ...state,
+        gameState: {
+          ...state.gameState,
+          doraIndicators: indicators.filter((_, i) => i !== action.index),
+        },
+      }
+    }
+
     default:
       return state
   }
