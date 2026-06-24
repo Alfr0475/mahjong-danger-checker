@@ -51,6 +51,7 @@ export type SafetyLabel =
   | 'no-chance'
   | 'suji'
   | 'one-chance'
+  | 'ura-suji'
   | 'honor-danger'
   | 'danger'
 

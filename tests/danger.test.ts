@@ -26,6 +26,7 @@ describe('calcDanger', () => {
       ['no-chance', 'safe'],
       ['suji', 'caution'],
       ['one-chance', 'warning'],
+      ['ura-suji', 'warning'],
       ['honor-danger', 'danger'],
       ['danger', 'danger'],
     ]

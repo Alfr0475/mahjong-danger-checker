@@ -206,6 +206,64 @@ describe('calcRiichiSafety', () => {
     })
   })
 
+  // ─────── 裏スジ（ura-suji）
+  describe('裏スジチェック', () => {
+    function makeUraSujiState() {
+      // A がリーチ前に 4m を捨てていた → 1m と 7m が裏スジ
+      // riichiDiscardIndex=1 → discards[0]=4m がリーチ前捨て牌
+      return makeState({
+        opponents: [makeOpp('A', {
+          isRiichi: true,
+          riichiDiscardIndex: 1,
+          discards: [t('m', 4), t('p', 8)], // 4m がリーチ前、8p がリーチ宣言牌
+        })],
+      })
+    }
+
+    it('リーチ前に捨てた 4m のスジ 1m → ura-suji', () => {
+      expect(calcSafety(t('m', 1), makeUraSujiState())[0].label).toBe('ura-suji')
+    })
+
+    it('リーチ前に捨てた 4m のスジ 7m → ura-suji', () => {
+      expect(calcSafety(t('m', 7), makeUraSujiState())[0].label).toBe('ura-suji')
+    })
+
+    it('リーチ宣言牌(8p)のスジ 5p は通常スジ（裏スジより優先）', () => {
+      // getSujiNumbers(8)=[5] → 5p がスジ
+      expect(calcSafety(t('p', 5), makeUraSujiState())[0].label).toBe('suji')
+    })
+
+    it('riichiDiscardIndex が null → 裏スジ判定しない', () => {
+      const state = makeState({
+        opponents: [makeOpp('A', {
+          isRiichi: true,
+          riichiDiscardIndex: null,
+          discards: [t('m', 4), t('p', 8)],
+        })],
+      })
+      const label = calcSafety(t('m', 1), state)[0].label
+      expect(label).not.toBe('ura-suji')
+    })
+
+    it('リーチ前捨て牌がない（riichiDiscardIndex=0）→ 裏スジなし', () => {
+      const state = makeState({
+        opponents: [makeOpp('A', {
+          isRiichi: true,
+          riichiDiscardIndex: 0,
+          discards: [t('m', 4)],
+        })],
+      })
+      // discards.slice(0, 0) = [] → no pre-riichi discards
+      const label = calcSafety(t('m', 1), state)[0].label
+      expect(label).not.toBe('ura-suji')
+    })
+
+    it('字牌には裏スジ判定しない', () => {
+      const label = calcSafety(t('z', 1), makeUraSujiState())[0].label
+      expect(label).not.toBe('ura-suji')
+    })
+  })
+
   // ─────── 字牌危険（honor-danger）
   describe('字牌危険チェック', () => {
     it('捨て牌になく可視3枚未満の字牌 → honor-danger', () => {

@@ -4,8 +4,8 @@ import { LABEL_SCORE } from './safety'
 function scoreToDangerLevel(score: number): DangerLevel {
   if (score <= 1) return 'safe'
   if (score === 2) return 'caution'
-  if (score === 3) return 'warning'
-  return 'danger'
+  if (score <= 4) return 'warning'  // one-chance(3), ura-suji(4)
+  return 'danger'                    // honor-danger(5), danger(6)
 }
 
 export function calcDanger(

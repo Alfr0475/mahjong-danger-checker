@@ -1,6 +1,6 @@
 import { useReducer, useMemo, useCallback } from 'react'
 import { reducer, initialState } from './state/reducer'
-import { countVisibleTiles, tileKey } from './logic/tiles'
+import { countVisibleTiles, tileKey, previousTurn } from './logic/tiles'
 import { calcRiichiSafety } from './logic/safety'
 import { calcDanger } from './logic/danger'
 import { estimateHands } from './logic/estimation'
@@ -48,6 +48,18 @@ export default function App() {
     ? gameState.opponents.find(o => o.id === activeTab)
     : null
 
+  // 前の手番プレイヤーの最後の捨て牌（鳴かれた場合は calledDiscards の末尾を fallback）
+  const prevDiscard = useMemo(() => {
+    if (currentTurn === null) return null
+    const prev = previousTurn(currentTurn, gameState.settings.players)
+    if (prev === 'self') return null
+    const prevOpp = gameState.opponents.find(o => o.id === prev)
+    if (!prevOpp) return null
+    const d = prevOpp.discards
+    const c = prevOpp.calledDiscards
+    return (d.length > 0 ? d[d.length - 1] : null) ?? (c.length > 0 ? c[c.length - 1] : null)
+  }, [currentTurn, gameState])
+
   const overlayOpen = overlay.kind !== 'none'
 
   return (
@@ -72,6 +84,7 @@ export default function App() {
             players={gameState.settings.players}
             activeTab={activeTab}
             currentTurn={currentTurn}
+            prevDiscard={prevDiscard}
             onTileSelect={handleTileSelect}
             disabled={overlayOpen}
           />

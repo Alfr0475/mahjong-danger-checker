@@ -6,8 +6,9 @@ const LABEL_SCORE: Record<SafetyLabel, number> = {
   'no-chance': 1,
   'suji': 2,
   'one-chance': 3,
-  'honor-danger': 4,
-  'danger': 5,
+  'ura-suji': 4,
+  'honor-danger': 5,
+  'danger': 6,
 }
 
 function worstLabel(a: SafetyLabel, b: SafetyLabel): SafetyLabel {
@@ -71,10 +72,19 @@ function calcSafetyLabel(
   // 4. ワンチャンス
   if (isOneChance(suit, n, visible)) return 'one-chance'
 
-  // 5. 字牌
+  // 5. 裏スジ（リーチ宣言前の捨て牌 D → D±3 が危険）
+  // riichiDiscardIndex が判明している場合のみ適用（リーチ前の捨て牌を特定できるため）
+  if (suit !== 'z' && opponent.riichiDiscardIndex !== null) {
+    const preRiichiDiscards = opponent.discards.slice(0, opponent.riichiDiscardIndex)
+    for (const d of preRiichiDiscards) {
+      if (d.suit === suit && getSujiNumbers(d.number).includes(n)) return 'ura-suji'
+    }
+  }
+
+  // 6. 字牌
   if (suit === 'z') return 'honor-danger'
 
-  // 6. その他
+  // 7. その他
   return 'danger'
 }
 
@@ -84,6 +94,7 @@ function labelToReason(label: SafetyLabel, opponentId: string): string {
     'no-chance': 'ノーチャンス',
     'suji': 'スジ',
     'one-chance': 'ワンチャンス',
+    'ura-suji': '裏スジ',
     'honor-danger': '字牌危険',
     'danger': '危険牌',
   }
