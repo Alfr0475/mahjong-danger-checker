@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { calcDanger } from '../src/logic/danger'
-import type { RiichiSafetyResult, SafetyLabel, Suit, Tile } from '../src/types'
+import type { OpponentId, RiichiSafetyResult, SafetyLabel, Suit, Tile } from '../src/types'
 
 const t = (suit: Suit, n: number): Tile => ({ suit, number: n as Tile['number'] })
 
-function r(opponentId: string, label: SafetyLabel): RiichiSafetyResult {
+function r(opponentId: OpponentId, label: SafetyLabel): RiichiSafetyResult {
   return { opponentId, label, reason: `dummy-${opponentId}-${label}` }
 }
 

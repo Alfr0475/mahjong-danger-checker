@@ -1,6 +1,7 @@
-import type { AppState, GameState, OpponentData } from '../types'
+import type { ActiveTab, AppState, GameState, OpponentData } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import type { Action } from './actions'
+import { nextTurn } from '../logic/tiles'
 
 function createOpponents(players: 3 | 4): OpponentData[] {
   const ids = players === 3 ? (['A', 'B'] as const) : (['A', 'B', 'C'] as const)
@@ -28,6 +29,7 @@ export const initialState: AppState = {
   gameState: initialGameState(),
   activeTab: 'self',
   overlay: { kind: 'none' },
+  currentTurn: null,
 }
 
 function updateOpponent(
@@ -60,6 +62,29 @@ export function reducer(state: AppState, action: Action): AppState {
           settings: newSettings,
           opponents: createOpponents(action.players),
         },
+      }
+    }
+
+    case 'START_GAME':
+      return {
+        ...state,
+        currentTurn: action.startingPlayer,
+        activeTab: action.startingPlayer,
+        overlay: { kind: 'none' },
+      }
+
+    case 'DISCARD_FROM_HAND': {
+      const hand = state.gameState.myHand
+      const newHand = hand.filter((_, i) => i !== action.index)
+      const players = state.gameState.settings.players
+      const next: ActiveTab = state.currentTurn
+        ? nextTurn(state.currentTurn, players)
+        : state.currentTurn ?? 'self'
+      return {
+        ...state,
+        gameState: { ...state.gameState, myHand: newHand },
+        currentTurn: next,
+        activeTab: next,
       }
     }
 
@@ -101,11 +126,18 @@ export function reducer(state: AppState, action: Action): AppState {
       }
     }
 
-    case 'ADD_DISCARD':
-      return updateOpponent(state, action.opponentId, opp => ({
+    case 'ADD_DISCARD': {
+      const updated = updateOpponent(state, action.opponentId, opp => ({
         ...opp,
         discards: [...opp.discards, action.tile],
       }))
+      if (state.currentTurn !== null && action.opponentId === state.currentTurn) {
+        const players = state.gameState.settings.players
+        const next: ActiveTab = nextTurn(state.currentTurn, players)
+        return { ...updated, currentTurn: next, activeTab: next }
+      }
+      return updated
+    }
 
     case 'ADD_MELD':
       return updateOpponent(state, action.opponentId, opp => ({

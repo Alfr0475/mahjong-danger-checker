@@ -15,11 +15,12 @@ import RiichiSelectOverlay from './components/overlays/RiichiSelectOverlay'
 import MeldInputOverlay from './components/overlays/MeldInputOverlay'
 import DoraSelectOverlay from './components/overlays/DoraSelectOverlay'
 import ResetConfirmModal from './components/overlays/ResetConfirmModal'
+import StartGameModal from './components/overlays/StartGameModal'
 import type { Tile } from './types'
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, initialState)
-  const { gameState, activeTab, overlay } = state
+  const { gameState, activeTab, overlay, currentTurn } = state
 
   const computed = useMemo(() => {
     const visible = countVisibleTiles(gameState)
@@ -61,6 +62,7 @@ export default function App() {
           />
           <TabBar
             activeTab={activeTab}
+            currentTurn={currentTurn}
             opponents={gameState.opponents}
             players={gameState.settings.players}
             dispatch={dispatch}
@@ -83,6 +85,7 @@ export default function App() {
               players={gameState.settings.players}
               myNukedNorth={gameState.myNukedNorth}
               hasRiichiOpponent={gameState.opponents.some(o => o.isRiichi)}
+              currentTurn={currentTurn}
               dispatch={dispatch}
             />
           ) : activeOpponent ? (
@@ -138,6 +141,13 @@ export default function App() {
         {overlay.kind === 'reset-confirm' && (
           <ResetConfirmModal
             pendingPlayers={overlay.pendingPlayers}
+            dispatch={dispatch}
+          />
+        )}
+
+        {overlay.kind === 'start-game' && (
+          <StartGameModal
+            players={gameState.settings.players}
             dispatch={dispatch}
           />
         )}

@@ -1,4 +1,4 @@
-import type { GameState, Suit, Tile, VisibleTileCount } from '../types'
+import type { ActiveTab, GameState, OpponentId, Suit, Tile, VisibleTileCount } from '../types'
 
 export function tileKey(tile: Tile): string {
   return `${tile.suit}${tile.number}`
@@ -56,4 +56,21 @@ export function tileName(tile: Tile): string {
 export function getVisible(suit: Suit, n: number, visibleCount: VisibleTileCount): number {
   if (n < 1 || n > 9) return 0
   return visibleCount.get(`${suit}${n}`) ?? 0
+}
+
+// 4人: A=上家, B=対面, C=下家 / 3人: A=上家, B=下家
+export function getPositionLabel(id: OpponentId, players: 3 | 4): string {
+  if (players === 3) return id === 'A' ? '上家' : '下家'
+  if (id === 'A') return '上家'
+  if (id === 'B') return '対面'
+  return '下家'
+}
+
+// 手番順: 自分 → 下家(C/B) → 対面(B) → 上家(A) → 自分
+export function nextTurn(current: ActiveTab, players: 3 | 4): ActiveTab {
+  const order: ActiveTab[] = players === 4
+    ? ['self', 'C', 'B', 'A']
+    : ['self', 'B', 'A']
+  const idx = order.indexOf(current)
+  return order[(idx + 1) % order.length]
 }

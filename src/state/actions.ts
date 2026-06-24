@@ -17,3 +17,5 @@ export type Action =
   | { type: 'SET_ACTIVE_TAB'; tab: ActiveTab }
   | { type: 'OPEN_OVERLAY'; overlay: OverlayType }
   | { type: 'CLOSE_OVERLAY' }
+  | { type: 'START_GAME'; startingPlayer: ActiveTab }
+  | { type: 'DISCARD_FROM_HAND'; index: number }

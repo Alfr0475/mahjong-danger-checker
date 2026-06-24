@@ -86,9 +86,11 @@ export type OverlayType =
   | { kind: 'meld-input'; opponentId: OpponentId }
   | { kind: 'dora-select' }
   | { kind: 'reset-confirm'; pendingPlayers: 3 | 4 }
+  | { kind: 'start-game' }
 
 export type AppState = {
   gameState: GameState
   activeTab: ActiveTab
   overlay: OverlayType
+  currentTurn: ActiveTab | null
 }
