@@ -6,6 +6,7 @@ interface TilePanelProps {
   myHandCount: number
   players: 3 | 4
   activeTab: ActiveTab
+  currentTurn: ActiveTab | null
   onTileSelect: (tile: Tile) => void
   disabled?: boolean
 }
@@ -23,9 +24,11 @@ const ALL_SOUZU: Tile[] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ suit: 's', num
 const ALL_JIHAI: Tile[] = [1, 2, 3, 4, 5, 6, 7].map(n => ({ suit: 'z', number: n as Tile['number'] }))
 
 export default function TilePanel({
-  visible, myHandCount, players, activeTab, onTileSelect, disabled = false,
+  visible, myHandCount, players, activeTab, currentTurn, onTileSelect, disabled = false,
 }: TilePanelProps) {
-  const handFull = activeTab === 'self' && myHandCount >= 13
+  // 自分の手番中はツモ(14枚目)を引けるよう上限を14に緩和
+  const handLimit = activeTab === 'self' && currentTurn === 'self' ? 14 : 13
+  const handFull = activeTab === 'self' && myHandCount >= handLimit
 
   function isTileDisabled(tile: Tile): boolean {
     if (disabled || handFull) return true

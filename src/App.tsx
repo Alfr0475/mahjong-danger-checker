@@ -72,6 +72,7 @@ export default function App() {
             myHandCount={gameState.myHand.length}
             players={gameState.settings.players}
             activeTab={activeTab}
+            currentTurn={currentTurn}
             onTileSelect={handleTileSelect}
             disabled={overlayOpen}
           />
