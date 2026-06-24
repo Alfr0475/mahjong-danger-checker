@@ -21,7 +21,7 @@ const kan = (suit: Suit, n: number) => ({
 })
 
 const makeOpp = (id: 'A' | 'B' | 'C', overrides: Partial<OpponentData> = {}): OpponentData => ({
-  id, discards: [], melds: [], isRiichi: false, riichiDiscardIndex: null, nukedNorthCount: 0,
+  id, discards: [], calledDiscards: [], melds: [], isRiichi: false, riichiDiscardIndex: null, nukedNorthCount: 0,
   ...overrides,
 })
 

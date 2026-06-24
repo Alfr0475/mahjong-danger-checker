@@ -50,8 +50,9 @@ function calcSafetyLabel(
   opponent: OpponentData,
   visible: VisibleTileCount,
 ): SafetyLabel {
-  // 1. 現物
-  if (opponent.discards.some(d => tileKey(d) === tileKey(tile))) return 'safe'
+  // 1. 現物（鳴かれて取り除かれた牌も含む）
+  const allDiscarded = [...opponent.discards, ...opponent.calledDiscards]
+  if (allDiscarded.some(d => tileKey(d) === tileKey(tile))) return 'safe'
 
   const { suit, number: n } = tile
 

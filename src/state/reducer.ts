@@ -16,6 +16,7 @@ function createOpponents(players: 3 | 4): OpponentData[] {
   return ids.map((id) => ({
     id,
     discards: [],
+    calledDiscards: [],
     melds: [],
     isRiichi: false,
     riichiDiscardIndex: null,
@@ -177,14 +178,19 @@ export function reducer(state: AppState, action: Action): AppState {
         const players = state.gameState.settings.players
         const prev = previousTurn(state.currentTurn, players)
         if (prev !== 'self') {
-          result = updateOpponent(result, prev, opp => ({
-            ...opp,
-            discards: opp.discards.slice(0, -1),
-            // riichiDiscardIndex がその最後の牌を指していたらインデックスをずらす
-            riichiDiscardIndex: opp.riichiDiscardIndex !== null && opp.riichiDiscardIndex >= opp.discards.length - 1
-              ? null
-              : opp.riichiDiscardIndex,
-          }))
+          result = updateOpponent(result, prev, opp => {
+            const calledTile = opp.discards[opp.discards.length - 1]
+            return {
+              ...opp,
+              discards: opp.discards.slice(0, -1),
+              // 鳴かれた牌を calledDiscards に保持（現物判定で参照できるようにする）
+              calledDiscards: calledTile ? [...opp.calledDiscards, calledTile] : opp.calledDiscards,
+              // riichiDiscardIndex がその最後の牌を指していたらクリア
+              riichiDiscardIndex: opp.riichiDiscardIndex !== null && opp.riichiDiscardIndex >= opp.discards.length - 1
+                ? null
+                : opp.riichiDiscardIndex,
+            }
+          })
         }
         return { ...result, currentTurn: action.opponentId, activeTab: action.opponentId }
       }

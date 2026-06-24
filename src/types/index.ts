@@ -29,6 +29,7 @@ export type OpponentId = 'A' | 'B' | 'C'
 export type OpponentData = {
   id: OpponentId
   discards: Tile[]
+  calledDiscards: Tile[]  // 鳴かれて捨て牌から取り除かれた牌（現物判定には使う、可視枚数カウントには使わない）
   melds: Meld[]
   isRiichi: boolean
   riichiDiscardIndex: number | null

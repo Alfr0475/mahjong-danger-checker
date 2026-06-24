@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS } from '../src/types'
 const t = (suit: Suit, n: number): Tile => ({ suit, number: n as Tile['number'] })
 
 const makeOpp = (id: 'A' | 'B' | 'C', overrides: Partial<OpponentData> = {}): OpponentData => ({
-  id, discards: [], melds: [], isRiichi: false, riichiDiscardIndex: null, nukedNorthCount: 0,
+  id, discards: [], calledDiscards: [], melds: [], isRiichi: false, riichiDiscardIndex: null, nukedNorthCount: 0,
   ...overrides,
 })
 
