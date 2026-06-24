@@ -1,7 +1,15 @@
-import type { ActiveTab, AppState, GameState, OpponentData } from '../types'
+import type { ActiveTab, AppState, GameState, OpponentData, Tile } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import type { Action } from './actions'
 import { nextTurn } from '../logic/tiles'
+
+const SUIT_ORDER: Record<string, number> = { m: 0, p: 1, s: 2, z: 3 }
+
+function sortHand(hand: Tile[]): Tile[] {
+  return [...hand].sort((a, b) =>
+    SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit] || a.number - b.number
+  )
+}
 
 function createOpponents(players: 3 | 4): OpponentData[] {
   const ids = players === 3 ? (['A', 'B'] as const) : (['A', 'B', 'C'] as const)
@@ -89,7 +97,7 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'DISCARD_FROM_HAND': {
       const hand = state.gameState.myHand
-      const newHand = hand.filter((_, i) => i !== action.index)
+      const newHand = sortHand(hand.filter((_, i) => i !== action.index))
       const players = state.gameState.settings.players
       const next: ActiveTab = state.currentTurn
         ? nextTurn(state.currentTurn, players)
