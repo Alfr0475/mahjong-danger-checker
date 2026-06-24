@@ -1,7 +1,7 @@
 import type { ActiveTab, AppState, GameState, OpponentData, Tile } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import type { Action } from './actions'
-import { nextTurn } from '../logic/tiles'
+import { nextTurn, previousTurn } from '../logic/tiles'
 
 const SUIT_ORDER: Record<string, number> = { m: 0, p: 1, s: 2, z: 3 }
 
@@ -18,7 +18,7 @@ function createOpponents(players: 3 | 4): OpponentData[] {
     discards: [],
     melds: [],
     isRiichi: false,
-    riichiDiscard: null,
+    riichiDiscardIndex: null,
     nukedNorthCount: 0,
   }))
 }
@@ -150,10 +150,14 @@ export function reducer(state: AppState, action: Action): AppState {
     }
 
     case 'ADD_DISCARD': {
-      const updated = updateOpponent(state, action.opponentId, opp => ({
-        ...opp,
-        discards: [...opp.discards, action.tile],
-      }))
+      const updated = updateOpponent(state, action.opponentId, opp => {
+        const newDiscards = [...opp.discards, action.tile]
+        // リーチ中で宣言牌未選択なら今追加した牌を宣言牌にする
+        const newIndex = opp.isRiichi && opp.riichiDiscardIndex === null
+          ? newDiscards.length - 1
+          : opp.riichiDiscardIndex
+        return { ...opp, discards: newDiscards, riichiDiscardIndex: newIndex }
+      })
       if (state.currentTurn !== null && action.opponentId === state.currentTurn) {
         const players = state.gameState.settings.players
         const next: ActiveTab = nextTurn(state.currentTurn, players)
@@ -163,29 +167,52 @@ export function reducer(state: AppState, action: Action): AppState {
     }
 
     case 'ADD_MELD': {
-      const withMeld = updateOpponent(state, action.opponentId, opp => ({
+      let result = updateOpponent(state, action.opponentId, opp => ({
         ...opp,
         melds: [...opp.melds, action.meld],
       }))
-      // 鳴き後はその相手が打牌するので手番をその相手に移す
-      if (state.currentTurn !== null) {
-        return { ...withMeld, currentTurn: action.opponentId, activeTab: action.opponentId }
+      // チー/ポン/明槓: 直前に捨てた相手の最後の捨て牌を取り除く（鳴かれた牌なので）
+      const isOpenCall = action.meld.type !== 'closed-kan' && action.meld.type !== 'added-kan'
+      if (state.currentTurn !== null && isOpenCall) {
+        const players = state.gameState.settings.players
+        const prev = previousTurn(state.currentTurn, players)
+        if (prev !== 'self') {
+          result = updateOpponent(result, prev, opp => ({
+            ...opp,
+            discards: opp.discards.slice(0, -1),
+            // riichiDiscardIndex がその最後の牌を指していたらインデックスをずらす
+            riichiDiscardIndex: opp.riichiDiscardIndex !== null && opp.riichiDiscardIndex >= opp.discards.length - 1
+              ? null
+              : opp.riichiDiscardIndex,
+          }))
+        }
+        return { ...result, currentTurn: action.opponentId, activeTab: action.opponentId }
       }
-      return withMeld
+      if (state.currentTurn !== null) {
+        return { ...result, currentTurn: action.opponentId, activeTab: action.opponentId }
+      }
+      return result
     }
 
     case 'SET_RIICHI':
       return updateOpponent(state, action.opponentId, opp => ({
         ...opp,
         isRiichi: true,
-        riichiDiscard: action.riichiDiscard,
+        riichiDiscardIndex: null,
+      }))
+
+    case 'SET_RIICHI_DISCARD_INDEX':
+      return updateOpponent(state, action.opponentId, opp => ({
+        ...opp,
+        // 同じインデックスをタップしたらクリア（トグル）
+        riichiDiscardIndex: opp.riichiDiscardIndex === action.index ? null : action.index,
       }))
 
     case 'CLEAR_RIICHI':
       return updateOpponent(state, action.opponentId, opp => ({
         ...opp,
         isRiichi: false,
-        riichiDiscard: null,
+        riichiDiscardIndex: null,
       }))
 
     case 'NUKE_NORTH':

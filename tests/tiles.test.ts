@@ -14,7 +14,7 @@ const emptyState: GameState = {
 }
 
 const makeOpp = (overrides: Partial<OpponentData> = {}): OpponentData => ({
-  id: 'A', discards: [], melds: [], isRiichi: false, riichiDiscard: null, nukedNorthCount: 0,
+  id: 'A', discards: [], melds: [], isRiichi: false, riichiDiscardIndex: null, nukedNorthCount: 0,
   ...overrides,
 })
 

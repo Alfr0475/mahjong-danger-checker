@@ -31,13 +31,13 @@ function MeldDisplay({ meld }: { meld: Meld }) {
 }
 
 export default function OpponentArea({ opponent, dispatch }: OpponentAreaProps) {
-  const { id, discards, melds, isRiichi, riichiDiscard } = opponent
+  const { id, discards, melds, isRiichi, riichiDiscardIndex } = opponent
 
   function handleRiichiToggle() {
     if (isRiichi) {
       dispatch({ type: 'CLEAR_RIICHI', opponentId: id })
     } else {
-      dispatch({ type: 'OPEN_OVERLAY', overlay: { kind: 'riichi-select', opponentId: id } })
+      dispatch({ type: 'SET_RIICHI', opponentId: id })
     }
   }
 
@@ -45,12 +45,19 @@ export default function OpponentArea({ opponent, dispatch }: OpponentAreaProps) 
     dispatch({ type: 'OPEN_OVERLAY', overlay: { kind: 'meld-input', opponentId: id } })
   }
 
+  function handleDiscardTap(index: number) {
+    if (!isRiichi) return
+    dispatch({ type: 'SET_RIICHI_DISCARD_INDEX', opponentId: id, index })
+  }
+
   return (
     <section className="bg-white p-3 mt-1">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-sm font-bold text-gray-700">
-          相手{id}
-          {isRiichi && <span className="ml-1 text-yellow-600 text-xs font-bold">リーチ中</span>}
+          {isRiichi && <span className="mr-1 text-yellow-600 text-xs font-bold">リーチ中</span>}
+          {isRiichi && riichiDiscardIndex === null && (
+            <span className="text-xs font-normal text-orange-500">← 捨て牌をタップして宣言牌を選択</span>
+          )}
         </h2>
         <div className="flex gap-2">
           <button
@@ -86,24 +93,25 @@ export default function OpponentArea({ opponent, dispatch }: OpponentAreaProps) 
         ) : (
           <div className="flex flex-wrap gap-1">
             {discards.map((tile, i) => {
-              const isRiichiTile = riichiDiscard &&
-                tile.suit === riichiDiscard.suit && tile.number === riichiDiscard.number &&
-                discards.slice(0, i).filter(d => d.suit === riichiDiscard.suit && d.number === riichiDiscard.number).length ===
-                discards.slice(0, discards.indexOf(riichiDiscard)).filter(d => d.suit === tile.suit && d.number === tile.number).length
+              const isRiichiTile = riichiDiscardIndex === i
 
               return (
-                <span
+                <button
                   key={i}
+                  onClick={() => handleDiscardTap(i)}
+                  disabled={!isRiichi}
                   className={[
                     'text-xs font-bold px-1.5 py-0.5 rounded border',
                     isRiichiTile
-                      ? 'bg-yellow-100 border-yellow-400 rotate-90 inline-block'
-                      : 'bg-gray-50 border-gray-200',
+                      ? 'bg-yellow-100 border-yellow-500 outline outline-1 outline-yellow-400'
+                      : isRiichi
+                        ? 'bg-gray-50 border-gray-200 hover:bg-yellow-50 hover:border-yellow-300 cursor-pointer'
+                        : 'bg-gray-50 border-gray-200',
                     SUIT_TEXT[tile.suit],
                   ].join(' ')}
                 >
-                  {tileName(tile)}
-                </span>
+                  {isRiichiTile ? `[${tileName(tile)}]` : tileName(tile)}
+                </button>
               )
             })}
           </div>

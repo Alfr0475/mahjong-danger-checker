@@ -31,7 +31,7 @@ export type OpponentData = {
   discards: Tile[]
   melds: Meld[]
   isRiichi: boolean
-  riichiDiscard: Tile | null
+  riichiDiscardIndex: number | null
   nukedNorthCount: number
 }
 
@@ -82,7 +82,6 @@ export type ActiveTab = 'self' | 'A' | 'B' | 'C'
 export type OverlayType =
   | { kind: 'none' }
   | { kind: 'tile-detail'; tile: Tile }
-  | { kind: 'riichi-select'; opponentId: OpponentId }
   | { kind: 'meld-input'; opponentId: OpponentId }
   | { kind: 'dora-select' }
   | { kind: 'reset-confirm'; pendingPlayers: 3 | 4 }

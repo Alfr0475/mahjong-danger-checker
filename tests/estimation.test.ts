@@ -21,7 +21,7 @@ const kan = (suit: Suit, n: number) => ({
 })
 
 const makeOpp = (id: 'A' | 'B' | 'C', overrides: Partial<OpponentData> = {}): OpponentData => ({
-  id, discards: [], melds: [], isRiichi: false, riichiDiscard: null, nukedNorthCount: 0,
+  id, discards: [], melds: [], isRiichi: false, riichiDiscardIndex: null, nukedNorthCount: 0,
   ...overrides,
 })
 
@@ -49,7 +49,7 @@ describe('estimateHands', () => {
     it('isRiichi=true → possibleHands が空', () => {
       const opp = makeOpp('A', {
         isRiichi: true,
-        riichiDiscard: t('m', 5),
+        riichiDiscardIndex: 0,
         melds: [pon('z', 7)],
       })
       const result = estimate(opp)

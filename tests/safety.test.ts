@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS } from '../src/types'
 const t = (suit: Suit, n: number): Tile => ({ suit, number: n as Tile['number'] })
 
 const makeOpp = (id: 'A' | 'B' | 'C', overrides: Partial<OpponentData> = {}): OpponentData => ({
-  id, discards: [], melds: [], isRiichi: false, riichiDiscard: null, nukedNorthCount: 0,
+  id, discards: [], melds: [], isRiichi: false, riichiDiscardIndex: null, nukedNorthCount: 0,
   ...overrides,
 })
 
@@ -39,7 +39,7 @@ describe('calcRiichiSafety', () => {
       const state = makeState({
         opponents: [makeOpp('A', {
           isRiichi: true,
-          riichiDiscard: t('p', 5),
+          riichiDiscardIndex: 1,
           discards: [t('m', 3), t('p', 5), t('m', 3)],
         })],
       })
@@ -51,7 +51,7 @@ describe('calcRiichiSafety', () => {
       const state = makeState({
         opponents: [makeOpp('A', {
           isRiichi: true,
-          riichiDiscard: t('m', 7),
+          riichiDiscardIndex: 0,
           discards: [t('m', 7)],
         })],
       })
@@ -69,7 +69,7 @@ describe('calcRiichiSafety', () => {
         opponents: [
           makeOpp('A', {
             isRiichi: true,
-            riichiDiscard: t('p', 1),
+            riichiDiscardIndex: 0,
             discards: [t('p', 1)],
           }),
           makeOpp('B', { discards: [t('m', 5), t('m', 5)] }),
@@ -119,7 +119,7 @@ describe('calcRiichiSafety', () => {
         myHand: [t('z', 1), t('z', 1), t('z', 1), t('z', 1)],
         opponents: [makeOpp('A', {
           isRiichi: true,
-          riichiDiscard: t('m', 5),
+          riichiDiscardIndex: 0,
           discards: [t('m', 5)],
         })],
       })
@@ -133,7 +133,7 @@ describe('calcRiichiSafety', () => {
       return makeState({
         opponents: [makeOpp('A', {
           isRiichi: true,
-          riichiDiscard: t('m', 4),
+          riichiDiscardIndex: 0,
           discards: [t('m', 4)],
         })],
       })
@@ -148,7 +148,7 @@ describe('calcRiichiSafety', () => {
     })
 
     it('スジ番号でも異なるスートは suji にならない', () => {
-      // riichiDiscard=4m のスジは 1m,7m のみ。1p は別スート
+      // riichiDiscardIndex=0 → discards[0]=4m のスジは 1m,7m のみ。1p は別スート
       const label = calcSafety(t('p', 1), makeRiichiState4m())[0].label
       expect(label).not.toBe('suji')
     })
@@ -174,7 +174,7 @@ describe('calcRiichiSafety', () => {
         opponents: [
           makeOpp('A', {
             isRiichi: true,
-            riichiDiscard: t('p', 9),
+            riichiDiscardIndex: 0,
             discards: [t('p', 9)],
           }),
           makeOpp('B', { discards: [t('m', 5)] }),
@@ -212,7 +212,7 @@ describe('calcRiichiSafety', () => {
       const state = makeState({
         opponents: [makeOpp('A', {
           isRiichi: true,
-          riichiDiscard: t('m', 5),
+          riichiDiscardIndex: 0,
           discards: [t('m', 5)],
         })],
       })
@@ -227,7 +227,7 @@ describe('calcRiichiSafety', () => {
       const state = makeState({
         opponents: [makeOpp('A', {
           isRiichi: true,
-          riichiDiscard: t('m', 1),
+          riichiDiscardIndex: 0,
           discards: [t('m', 1)],
         })],
       })
@@ -244,12 +244,12 @@ describe('calcRiichiSafety', () => {
         opponents: [
           makeOpp('A', {
             isRiichi: true,
-            riichiDiscard: t('m', 5),
+            riichiDiscardIndex: 0,
             discards: [t('m', 5)],
           }),
           makeOpp('B', {
             isRiichi: true,
-            riichiDiscard: t('p', 5),
+            riichiDiscardIndex: 0,
             discards: [t('p', 5)],
           }),
           makeOpp('C'),
@@ -265,12 +265,12 @@ describe('calcRiichiSafety', () => {
         opponents: [
           makeOpp('A', {
             isRiichi: true,
-            riichiDiscard: t('m', 5),
+            riichiDiscardIndex: 0,
             discards: [t('m', 1)], // 1m は A の現物
           }),
           makeOpp('B', {
             isRiichi: true,
-            riichiDiscard: t('p', 9),
+            riichiDiscardIndex: 0,
             discards: [t('p', 9)], // 1m は B の捨て牌にない
           }),
         ],

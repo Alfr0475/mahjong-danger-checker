@@ -63,29 +63,50 @@ describe('reducer', () => {
 
   // ─────── リーチ
   describe('SET_RIICHI', () => {
-    it('isRiichi=true かつ riichiDiscard がセットされる', () => {
+    it('isRiichi=true かつ riichiDiscardIndex=null になる', () => {
       const next = reducer(initialState, {
         type: 'SET_RIICHI',
         opponentId: 'A',
-        riichiDiscard: t('m', 7),
       })
       const oppA = next.gameState.opponents.find(o => o.id === 'A')!
       expect(oppA.isRiichi).toBe(true)
-      expect(oppA.riichiDiscard).toEqual(t('m', 7))
+      expect(oppA.riichiDiscardIndex).toBeNull()
+    })
+  })
+
+  describe('SET_RIICHI_DISCARD_INDEX', () => {
+    it('riichiDiscardIndex をセットできる', () => {
+      const withRiichi = reducer(initialState, { type: 'SET_RIICHI', opponentId: 'A' })
+      const next = reducer(withRiichi, {
+        type: 'SET_RIICHI_DISCARD_INDEX', opponentId: 'A', index: 2,
+      })
+      const oppA = next.gameState.opponents.find(o => o.id === 'A')!
+      expect(oppA.riichiDiscardIndex).toBe(2)
+    })
+
+    it('同じインデックスをセットするとトグルでnullになる', () => {
+      const withRiichi = reducer(initialState, { type: 'SET_RIICHI', opponentId: 'A' })
+      const withIdx = reducer(withRiichi, {
+        type: 'SET_RIICHI_DISCARD_INDEX', opponentId: 'A', index: 2,
+      })
+      const next = reducer(withIdx, {
+        type: 'SET_RIICHI_DISCARD_INDEX', opponentId: 'A', index: 2,
+      })
+      const oppA = next.gameState.opponents.find(o => o.id === 'A')!
+      expect(oppA.riichiDiscardIndex).toBeNull()
     })
   })
 
   describe('CLEAR_RIICHI', () => {
-    it('isRiichi=false かつ riichiDiscard=null に戻る', () => {
-      const withRiichi = reducer(initialState, {
-        type: 'SET_RIICHI',
-        opponentId: 'A',
-        riichiDiscard: t('m', 7),
+    it('isRiichi=false かつ riichiDiscardIndex=null に戻る', () => {
+      const withRiichi = reducer(initialState, { type: 'SET_RIICHI', opponentId: 'A' })
+      const withIdx = reducer(withRiichi, {
+        type: 'SET_RIICHI_DISCARD_INDEX', opponentId: 'A', index: 0,
       })
-      const next = reducer(withRiichi, { type: 'CLEAR_RIICHI', opponentId: 'A' })
+      const next = reducer(withIdx, { type: 'CLEAR_RIICHI', opponentId: 'A' })
       const oppA = next.gameState.opponents.find(o => o.id === 'A')!
       expect(oppA.isRiichi).toBe(false)
-      expect(oppA.riichiDiscard).toBeNull()
+      expect(oppA.riichiDiscardIndex).toBeNull()
     })
   })
 

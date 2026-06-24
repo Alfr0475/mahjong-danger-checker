@@ -11,7 +11,6 @@ import HandDangerArea from './components/HandDangerArea'
 import OpponentArea from './components/OpponentArea'
 import EstimationPanel from './components/EstimationPanel'
 import TileDetailOverlay from './components/overlays/TileDetailOverlay'
-import RiichiSelectOverlay from './components/overlays/RiichiSelectOverlay'
 import MeldInputOverlay from './components/overlays/MeldInputOverlay'
 import DoraSelectOverlay from './components/overlays/DoraSelectOverlay'
 import ResetConfirmModal from './components/overlays/ResetConfirmModal'
@@ -79,22 +78,22 @@ export default function App() {
         </div>
 
         <div className="pb-4">
-          {activeTab === 'self' ? (
-            <HandDangerArea
-              myHand={gameState.myHand}
-              dangerResults={computed.dangerResults}
-              players={gameState.settings.players}
-              myNukedNorth={gameState.myNukedNorth}
-              hasRiichiOpponent={gameState.opponents.some(o => o.isRiichi)}
-              currentTurn={currentTurn}
-              dispatch={dispatch}
-            />
-          ) : activeOpponent ? (
+          <HandDangerArea
+            myHand={gameState.myHand}
+            dangerResults={computed.dangerResults}
+            players={gameState.settings.players}
+            myNukedNorth={gameState.myNukedNorth}
+            hasRiichiOpponent={gameState.opponents.some(o => o.isRiichi)}
+            currentTurn={currentTurn}
+            dispatch={dispatch}
+          />
+
+          {activeOpponent && (
             <OpponentArea
               opponent={activeOpponent}
               dispatch={dispatch}
             />
-          ) : null}
+          )}
 
           <EstimationPanel
             estimationResults={computed.estimationResults}
@@ -109,17 +108,6 @@ export default function App() {
               tile={overlay.tile}
               dangerResult={computed.dangerResults[idx]}
               safetyResults={computed.safetyResultsPerTile[idx] ?? []}
-              dispatch={dispatch}
-            />
-          )
-        })()}
-
-        {overlay.kind === 'riichi-select' && (() => {
-          const opp = gameState.opponents.find(o => o.id === overlay.opponentId)!
-          return (
-            <RiichiSelectOverlay
-              opponentId={overlay.opponentId}
-              discards={opp.discards}
               dispatch={dispatch}
             />
           )

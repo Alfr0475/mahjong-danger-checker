@@ -74,3 +74,11 @@ export function nextTurn(current: ActiveTab, players: 3 | 4): ActiveTab {
   const idx = order.indexOf(current)
   return order[(idx + 1) % order.length]
 }
+
+export function previousTurn(current: ActiveTab, players: 3 | 4): ActiveTab {
+  const order: ActiveTab[] = players === 4
+    ? ['self', 'C', 'B', 'A']
+    : ['self', 'B', 'A']
+  const idx = order.indexOf(current)
+  return order[(idx - 1 + order.length) % order.length]
+}

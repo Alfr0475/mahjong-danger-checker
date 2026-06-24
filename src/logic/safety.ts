@@ -59,8 +59,11 @@ function calcSafetyLabel(
   if (isNoChance(suit, n, visible)) return 'no-chance'
 
   // 3. スジ（字牌には適用しない）
-  if (suit !== 'z' && opponent.riichiDiscard?.suit === suit) {
-    const sujiNums = getSujiNumbers(opponent.riichiDiscard.number)
+  const riichiTile = opponent.riichiDiscardIndex !== null
+    ? opponent.discards[opponent.riichiDiscardIndex] ?? null
+    : null
+  if (suit !== 'z' && riichiTile?.suit === suit) {
+    const sujiNums = getSujiNumbers(riichiTile.number)
     if (sujiNums.includes(n)) return 'suji'
   }
 
