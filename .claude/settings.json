@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /Users/skoga/work/sources/git/github.com/Alfr0475/mahjong-danger-checker status)",
+      "Bash(git -C /Users/skoga/work/sources/git/github.com/Alfr0475/mahjong-danger-checker diff --stat HEAD)",
+      "Bash(git -C /Users/skoga/work/sources/git/github.com/Alfr0475/mahjong-danger-checker add .devcontainer/ index.html package.json postcss.config.js src/ tailwind.config.js tests/ tsconfig.json vite.config.ts)",
+      "Bash(git -C /Users/skoga/work/sources/git/github.com/Alfr0475/mahjong-danger-checker commit -m ' *)",
+      "Read(//home/node/.claude/skills/promote-product/**)",
+      "Read(//home/node/dotfiles/skills/promote-product/**)",
+      "Bash(git -C /workspaces/mahjong-danger-checker status)",
+      "Bash(git -C /workspaces/mahjong-danger-checker log --oneline -3)",
+      "Bash(git -C /workspaces/mahjong-danger-checker add \"docs/開発プレイブック.md\")",
+      "Bash(git -C /workspaces/mahjong-danger-checker commit -m ' *)",
+      "Bash(git -C /workspaces/mahjong-danger-checker add .gitignore)",
+      "Bash(git -C /workspaces/mahjong-danger-checker diff HEAD)",
+      "Bash(git -C /workspaces/mahjong-danger-checker add .claude/settings.json package-lock.json)"
+    ]
+  }
+}
