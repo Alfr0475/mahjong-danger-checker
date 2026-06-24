@@ -13,7 +13,26 @@
       "Bash(git -C /workspaces/mahjong-danger-checker commit -m ' *)",
       "Bash(git -C /workspaces/mahjong-danger-checker add .gitignore)",
       "Bash(git -C /workspaces/mahjong-danger-checker diff HEAD)",
-      "Bash(git -C /workspaces/mahjong-danger-checker add .claude/settings.json package-lock.json)"
+      "Bash(git -C /workspaces/mahjong-danger-checker add .claude/settings.json package-lock.json)",
+      "Bash(npm run *)",
+      "Bash(pkill -f vitest)",
+      "Bash(git -C /workspaces/mahjong-danger-checker add src/logic/tiles.ts src/logic/safety.ts src/logic/danger.ts src/logic/estimation.ts src/state/reducer.ts)",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(curl -s http://localhost:5173/)",
+      "Bash(curl -s http://localhost:5173/mahjong/)",
+      "Bash(npx playwright *)",
+      "Bash(npm install *)",
+      "Bash(node /tmp/claude-1000/-workspaces-mahjong-danger-checker/3a74efd3-4285-4ff0-a124-03402ef38eeb/scratchpad/test-app.mjs)",
+      "Bash(node /workspaces/mahjong-danger-checker/test-app.mjs)",
+      "Bash(cp /workspaces/mahjong-danger-checker/test-app.mjs /tmp/claude-1000/-workspaces-mahjong-danger-checker/3a74efd3-4285-4ff0-a124-03402ef38eeb/scratchpad/ && cp /tmp/claude-1000/-workspaces-mahjong-danger-checker/3a74efd3-4285-4ff0-a124-03402ef38eeb/scratchpad/0*.png /workspaces/mahjong-danger-checker/ 2>/dev/null; ls /workspaces/mahjong-danger-checker/*.png 2>/dev/null)",
+      "Bash(rm /workspaces/mahjong-danger-checker/*.png /workspaces/mahjong-danger-checker/test-app.mjs)",
+      "Bash(pkill -f \"vite --port\")",
+      "Bash(git -C /workspaces/mahjong-danger-checker add src/)",
+      "Bash(git -C /workspaces/mahjong-danger-checker add package.json package-lock.json .claude/settings.json)"
+    ],
+    "additionalDirectories": [
+      "/tmp/claude-1000/-workspaces-mahjong-danger-checker/3a74efd3-4285-4ff0-a124-03402ef38eeb/scratchpad"
     ]
   }
 }
