@@ -19,3 +19,4 @@ export type Action =
   | { type: 'CLOSE_OVERLAY' }
   | { type: 'START_GAME'; startingPlayer: ActiveTab }
   | { type: 'DISCARD_FROM_HAND'; index: number }
+  | { type: 'NEXT_ROUND' }

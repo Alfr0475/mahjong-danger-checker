@@ -44,6 +44,13 @@ export default function Header({ settings, doraIndicators, dispatch }: HeaderPro
           />
           <span className="text-xs">あと付け</span>
         </label>
+
+        <button
+          onClick={() => dispatch({ type: 'NEXT_ROUND' })}
+          className="ml-auto bg-emerald-600 hover:bg-emerald-500 px-2 py-1 rounded font-bold text-xs"
+        >
+          次の局
+        </button>
       </div>
 
       <div className="flex items-center gap-1 mt-1.5 flex-wrap">

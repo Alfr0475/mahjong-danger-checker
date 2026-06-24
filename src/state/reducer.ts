@@ -53,6 +53,20 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'RESET_GAME':
       return { ...initialState, gameState: initialGameState() }
 
+    case 'NEXT_ROUND': {
+      const { settings } = state.gameState
+      return {
+        ...initialState,
+        gameState: {
+          settings,
+          myHand: [],
+          myNukedNorth: 0,
+          opponents: createOpponents(settings.players),
+          doraIndicators: [],
+        },
+      }
+    }
+
     case 'CHANGE_PLAYERS': {
       const newSettings = { ...DEFAULT_SETTINGS, players: action.players }
       return {
