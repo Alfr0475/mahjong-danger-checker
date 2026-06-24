@@ -13,6 +13,7 @@ export type Action =
   | { type: 'REMOVE_DORA_INDICATOR'; index: number }
   | { type: 'UPDATE_SETTINGS'; settings: GameSettings }
   | { type: 'RESET_GAME' }
+  | { type: 'CHANGE_PLAYERS'; players: 3 | 4 }
   | { type: 'SET_ACTIVE_TAB'; tab: ActiveTab }
   | { type: 'OPEN_OVERLAY'; overlay: OverlayType }
   | { type: 'CLOSE_OVERLAY' }

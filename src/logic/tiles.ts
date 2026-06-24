@@ -44,6 +44,15 @@ export function getSujiNumbers(n: number): number[] {
   return result
 }
 
+const HONOR_NAMES: Record<number, string> = {
+  1: '東', 2: '南', 3: '西', 4: '北', 5: '白', 6: '発', 7: '中',
+}
+
+export function tileName(tile: Tile): string {
+  if (tile.suit === 'z') return HONOR_NAMES[tile.number] ?? '?'
+  return `${tile.number}${tile.suit}`
+}
+
 export function getVisible(suit: Suit, n: number, visibleCount: VisibleTileCount): number {
   if (n < 1 || n > 9) return 0
   return visibleCount.get(`${suit}${n}`) ?? 0

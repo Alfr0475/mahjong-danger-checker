@@ -51,6 +51,18 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'RESET_GAME':
       return { ...initialState, gameState: initialGameState() }
 
+    case 'CHANGE_PLAYERS': {
+      const newSettings = { ...DEFAULT_SETTINGS, players: action.players }
+      return {
+        ...initialState,
+        gameState: {
+          ...initialGameState(),
+          settings: newSettings,
+          opponents: createOpponents(action.players),
+        },
+      }
+    }
+
     case 'SET_ACTIVE_TAB':
       return { ...state, activeTab: action.tab }
 

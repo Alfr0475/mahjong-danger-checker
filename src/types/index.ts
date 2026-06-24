@@ -85,7 +85,7 @@ export type OverlayType =
   | { kind: 'riichi-select'; opponentId: OpponentId }
   | { kind: 'meld-input'; opponentId: OpponentId }
   | { kind: 'dora-select' }
-  | { kind: 'reset-confirm' }
+  | { kind: 'reset-confirm'; pendingPlayers: 3 | 4 }
 
 export type AppState = {
   gameState: GameState
