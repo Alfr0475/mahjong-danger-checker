@@ -1,5 +1,5 @@
 import type { GameState, OpponentData, RiichiSafetyResult, SafetyLabel, Suit, Tile, VisibleTileCount } from '../types'
-import { tileKey, getSujiNumbers, getVisible, countVisibleTiles } from './tiles'
+import { tileKey, getSujiNumbers, getVisible, countVisibleTiles, getPositionLabel } from './tiles'
 
 export const LABEL_SCORE: Record<SafetyLabel, number> = {
   'safe': 0,
@@ -25,12 +25,16 @@ function isNoChance(suit: Suit, n: number, visible: VisibleTileCount): boolean {
   const v = (x: number) => getVisible(suit, x, visible)
 
   if (v(n) >= 4) return true
-  if (n >= 3 && v(n - 1) >= 4) return true
-  if (n <= 7 && v(n + 1) >= 4) return true
-  if (n >= 4 && v(n - 2) >= 4) return true
-  if (n <= 6 && v(n + 2) >= 4) return true
 
-  return false
+  // ノーチャンスはすべてのシュンツ待ちが同時に封じられた場合のみ
+  // waitA: [T-2, T-1] → T  (両面/辺張)
+  const waitA = n >= 3 && v(n - 2) < 4 && v(n - 1) < 4
+  // waitB: [T+1, T+2] → T  (両面/辺張)
+  const waitB = n <= 7 && v(n + 1) < 4 && v(n + 2) < 4
+  // waitC: [T-1, T+1] → T  (嵌張)
+  const waitC = n >= 2 && n <= 8 && v(n - 1) < 4 && v(n + 1) < 4
+
+  return !waitA && !waitB && !waitC
 }
 
 function isOneChance(suit: Suit, n: number, visible: VisibleTileCount): boolean {
@@ -139,7 +143,7 @@ function calcSafetyLabel(
   return 'danger'
 }
 
-function labelToReason(label: SafetyLabel, opponentId: string): string {
+function labelToReason(label: SafetyLabel, positionLabel: string): string {
   const labelName: Record<SafetyLabel, string> = {
     'safe': '現物',
     'no-chance': 'ノーチャンス',
@@ -153,7 +157,7 @@ function labelToReason(label: SafetyLabel, opponentId: string): string {
     'honor-danger': '字牌危険',
     'danger': '危険牌',
   }
-  return `相手${opponentId}（リーチ）への${labelName[label]}`
+  return `${positionLabel}（リーチ）への${labelName[label]}`
 }
 
 export function calcRiichiSafety(
@@ -166,10 +170,11 @@ export function calcRiichiSafety(
 
   return riichiOpponents.map(opp => {
     const label = calcSafetyLabel(tile, opp, visible)
+    const posLabel = getPositionLabel(opp.id, state.settings.players)
     return {
       opponentId: opp.id,
       label,
-      reason: labelToReason(label, opp.id),
+      reason: labelToReason(label, posLabel),
     }
   })
 }

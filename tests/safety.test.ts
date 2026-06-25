@@ -62,50 +62,55 @@ describe('calcRiichiSafety', () => {
 
   // ─────── ノーチャンス（no-chance）
   describe('ノーチャンスチェック', () => {
-    function makeFourVisible5m() {
+    function makeFourVisible8p() {
+      // visible(8p) = 4: myHand x2 + opp B discards x2
       return makeState({
-        myHand: [t('m', 5), t('m', 5)],
+        myHand: [t('p', 8), t('p', 8)],
         opponents: [
           makeOpp('A', {
             isRiichi: true,
             riichiDiscardIndex: 0,
-            discards: [t('p', 1)],
+            discards: [t('m', 1)],
           }),
-          makeOpp('B', { discards: [t('m', 5), t('m', 5)] }),
+          makeOpp('B', { discards: [t('p', 8), t('p', 8)] }),
           makeOpp('C'),
         ],
       })
     }
 
     it('対象牌が4枚可視 → no-chance (直接)', () => {
-      const state = makeFourVisible5m()
-      expect(calcSafety(t('m', 5), state)[0].label).toBe('no-chance')
+      const state = makeFourVisible8p()
+      expect(calcSafety(t('p', 8), state)[0].label).toBe('no-chance')
     })
 
-    it('T+1 が4枚可視かつ T<=7 → no-chance (4m)', () => {
-      const state = makeFourVisible5m()
-      expect(calcSafety(t('m', 4), state)[0].label).toBe('no-chance')
+    it('8pが4枚可視 → 9pはシュンツ待ちが [7p,8p] のみで封鎖 → no-chance', () => {
+      const state = makeFourVisible8p()
+      expect(calcSafety(t('p', 9), state)[0].label).toBe('no-chance')
     })
 
-    it('T-1 が4枚可視かつ T>=3 → no-chance (6m)', () => {
-      const state = makeFourVisible5m()
-      expect(calcSafety(t('m', 6), state)[0].label).toBe('no-chance')
+    it('8pが4枚可視でも 7pは [5p,6p] 両面待ちが残る → no-chance にならない', () => {
+      const state = makeFourVisible8p()
+      expect(calcSafety(t('p', 7), state)[0].label).not.toBe('no-chance')
     })
 
-    it('T+2 が4枚可視かつ T<=6 → no-chance (3m)', () => {
-      const state = makeFourVisible5m()
-      expect(calcSafety(t('m', 3), state)[0].label).toBe('no-chance')
+    it('8pが4枚可視でも 6pは [4p,5p] 両面待ちが残る → no-chance にならない', () => {
+      const state = makeFourVisible8p()
+      expect(calcSafety(t('p', 6), state)[0].label).not.toBe('no-chance')
     })
 
-    it('T-2 が4枚可視かつ T>=4 → no-chance (7m)', () => {
-      const state = makeFourVisible5m()
-      expect(calcSafety(t('m', 7), state)[0].label).toBe('no-chance')
-    })
-
-    it('境界外の牌はノーチャンスにならない (2m)', () => {
-      const state = makeFourVisible5m()
-      const label = calcSafety(t('m', 2), state)[0].label
-      expect(label).not.toBe('no-chance')
+    it('右端1枚: 2mが4枚可視 → 1mは [2m,3m] 待ちのみで封鎖 → no-chance', () => {
+      const state = makeState({
+        myHand: [t('m', 2), t('m', 2)],
+        opponents: [
+          makeOpp('A', {
+            isRiichi: true,
+            riichiDiscardIndex: 0,
+            discards: [t('p', 1)],
+          }),
+          makeOpp('B', { discards: [t('m', 2), t('m', 2)] }),
+        ],
+      })
+      expect(calcSafety(t('m', 1), state)[0].label).toBe('no-chance')
     })
 
     it('字牌は直接4枚可視でのみ no-chance', () => {
