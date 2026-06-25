@@ -49,9 +49,13 @@ export type VisibleTileCount = Map<string, number>
 export type SafetyLabel =
   | 'safe'
   | 'no-chance'
-  | 'suji'
+  | 'omote-suji'
+  | 'naka-suji'
+  | 'kata-suji'
   | 'one-chance'
   | 'ura-suji'
+  | 'matagi-suji'
+  | 'aida-yonken'
   | 'honor-danger'
   | 'danger'
 

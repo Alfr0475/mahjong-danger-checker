@@ -24,9 +24,13 @@ describe('calcDanger', () => {
     const cases: Array<[SafetyLabel, string]> = [
       ['safe', 'safe'],
       ['no-chance', 'safe'],
-      ['suji', 'caution'],
+      ['omote-suji', 'caution'],
+      ['naka-suji', 'caution'],
+      ['kata-suji', 'caution'],
       ['one-chance', 'warning'],
       ['ura-suji', 'warning'],
+      ['matagi-suji', 'warning'],
+      ['aida-yonken', 'danger'],
       ['honor-danger', 'danger'],
       ['danger', 'danger'],
     ]
@@ -47,9 +51,9 @@ describe('calcDanger', () => {
       expect(results[0].level).toBe('danger')
     })
 
-    it('A=suji, B=one-chance → warning', () => {
+    it('A=omote-suji, B=one-chance → warning', () => {
       const hand = [t('m', 1)]
-      const results = calcDanger(hand, [[r('A', 'suji'), r('B', 'one-chance')]])
+      const results = calcDanger(hand, [[r('A', 'omote-suji'), r('B', 'one-chance')]])
       expect(results[0].level).toBe('warning')
     })
 

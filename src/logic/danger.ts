@@ -3,9 +3,9 @@ import { LABEL_SCORE } from './safety'
 
 function scoreToDangerLevel(score: number): DangerLevel {
   if (score <= 1) return 'safe'
-  if (score === 2) return 'caution'
-  if (score <= 4) return 'warning'  // one-chance(3), ura-suji(4)
-  return 'danger'                    // honor-danger(5), danger(6)
+  if (score <= 4) return 'caution'   // omote-suji(2), naka-suji(3), kata-suji(4)
+  if (score <= 7) return 'warning'   // one-chance(5), ura-suji(6), matagi-suji(7)
+  return 'danger'                    // aida-yonken(8), honor-danger(9), danger(10)
 }
 
 export function calcDanger(
