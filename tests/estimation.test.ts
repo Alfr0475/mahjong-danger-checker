@@ -197,6 +197,52 @@ describe('estimateHands', () => {
     })
   })
 
+  // ─────── 三色同順
+  describe('三色同順', () => {
+    it('チー1つのみ（234m）→ 三色同順検出（1チーで早期検出）', () => {
+      const opp = makeOpp('A', { melds: [chi('m', 2, 3, 4)] })
+      expect(hasHand(estimate(opp), '三色同順')).toBe(true)
+    })
+
+    it('同始番チー×2（234m + 234p）→ 三色同順検出', () => {
+      const opp = makeOpp('A', {
+        melds: [chi('m', 2, 3, 4), chi('p', 2, 3, 4)],
+      })
+      expect(hasHand(estimate(opp), '三色同順')).toBe(true)
+    })
+
+    it('残りスートの必要牌が4枚可視 → 三色同順否定', () => {
+      const opp = makeOpp('A', { melds: [chi('m', 2, 3, 4)] })
+      // p・s 両方の 2 が 4 枚可視になるよう状態を作る
+      const state2 = {
+        ...makeState(opp),
+        myHand: [t('s', 2), t('s', 2), t('s', 2), t('s', 2)],
+        opponents: [opp, makeOpp('B', { discards: [t('p', 2), t('p', 2), t('p', 2), t('p', 2)] }), makeOpp('C')],
+      }
+      const result2 = estimateHands(opp, DEFAULT_SETTINGS, state2)
+      expect(result2.possibleHands.some(h => h.name === '三色同順')).toBe(false)
+    })
+
+    it('チャンタ危険牌ノート: 1〜3・7〜9と字牌', () => {
+      // 字牌ポン + 么九牌を含む順子 → チャンタ
+      const opp = makeOpp('A', {
+        melds: [pon('z', 1), chi('m', 1, 2, 3)],
+      })
+      const result = estimate(opp)
+      const chanta = result.possibleHands.find(h => h.name === 'チャンタ')
+      expect(chanta?.dangerNote).toBe('1〜3・7〜9と字牌が危険')
+    })
+
+    it('ジュンチャン危険牌ノート: 1〜3・7〜9', () => {
+      const opp = makeOpp('A', {
+        melds: [chi('m', 1, 2, 3), chi('p', 7, 8, 9)],
+      })
+      const result = estimate(opp)
+      const junchan = result.possibleHands.find(h => h.name === 'ジュンチャン')
+      expect(junchan?.dangerNote).toBe('1〜3・7〜9が危険')
+    })
+  })
+
   // ─────── 大四喜
   describe('大四喜', () => {
     it('風牌4種ポン → 大四喜検出', () => {

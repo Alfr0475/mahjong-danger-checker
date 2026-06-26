@@ -170,12 +170,10 @@ function checkChanta(opp: OpponentData, state: GameState): PossibleHand | null {
   const remaining = 4 - confirmedMelds
 
   if (hasHonorMeld) {
-    // チャンタ候補
-    // 残りブロック充足チェック（簡易版）
     if (remaining <= 0) return null
-    return { name: 'チャンタ', dangerNote: '么九牌・字牌全般が危険' }
+    return { name: 'チャンタ', dangerNote: '1〜3・7〜9と字牌が危険' }
   } else {
-    // ジュンチャンタ候補
+    // ジュンチャンタ候補: 1-2-3 / 7-8-9 シュンツも対象なので 1〜3 / 7〜9 すべて危険
     const terminalSuits: Array<'m' | 'p' | 's'> = ['m', 'p', 's']
     const terminalNums = [1, 9]
     const validKotsuCount = terminalSuits.flatMap(s => terminalNums.map(n => ({ s, n }))).filter(
@@ -183,7 +181,7 @@ function checkChanta(opp: OpponentData, state: GameState): PossibleHand | null {
     ).length
 
     if (validKotsuCount < remaining) return null
-    return { name: 'ジュンチャン', dangerNote: '数牌の1・9が危険' }
+    return { name: 'ジュンチャン', dangerNote: '1〜3・7〜9が危険' }
   }
 }
 
@@ -231,15 +229,13 @@ function checkSanshokudoujun(opp: OpponentData, state: GameState): PossibleHand 
       .map(m => m.tiles[0].suit)
 
     const allSuits = [chiSuit, ...matchingSuits]
-    if (allSuits.length < 2) continue
-
     const missingSuits = suits.filter(s => !allSuits.includes(s))
     const canDeny = missingSuits.some(s => {
       return [startNum, startNum + 1, startNum + 2].some(n => getVisible(s as Suit, n, visible) >= 4)
     })
     if (canDeny) continue
 
-    return { name: '三色同順', dangerNote: `同じ数字グループの残りの色の牌が危険` }
+    return { name: '三色同順', dangerNote: `${startNum}〜${startNum + 2}の残りの色が危険` }
   }
   return null
 }

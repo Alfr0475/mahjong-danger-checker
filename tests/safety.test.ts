@@ -505,6 +505,49 @@ describe('calcRiichiSafety', () => {
     })
   })
 
+  // ─────── リーチ後に他者が捨てた牌は現物
+  describe('リーチ後の他者捨て牌（現物）', () => {
+    it('リーチ後に対戦相手Bが捨てた牌 → Aのリーチへの現物', () => {
+      // A: riichiDiscardIndex=0 (1巡目でリーチ), discards=[3p, 5m]
+      //   → post-riichi discards count = 2-0-1 = 1
+      //   → B の最後 1 枚が現物
+      const state = makeState({
+        opponents: [
+          makeOpp('A', {
+            isRiichi: true,
+            riichiDiscardIndex: 0,
+            discards: [t('p', 3), t('m', 5)], // リーチ後に1枚捨てた
+          }),
+          makeOpp('B', {
+            discards: [t('m', 4), t('s', 7)], // 最後の s7 がリーチ後の捨て牌
+          }),
+          makeOpp('C'),
+        ],
+      })
+      expect(calcSafety(t('s', 7), state)[0].label).toBe('safe')
+    })
+
+    it('リーチ前に他者が捨てた牌は現物にならない（近似）', () => {
+      // A: riichiDiscardIndex=3 (4巡目でリーチ), discards=[..., 3p]
+      //   → post-riichi = 0 → Bの捨て牌は対象外
+      const state = makeState({
+        opponents: [
+          makeOpp('A', {
+            isRiichi: true,
+            riichiDiscardIndex: 2,
+            discards: [t('m', 1), t('m', 2), t('p', 3)], // リーチ後の捨て牌なし
+          }),
+          makeOpp('B', {
+            discards: [t('s', 6)],
+          }),
+          makeOpp('C'),
+        ],
+      })
+      // post-riichi count = 3-2-1 = 0 → no other safe tiles
+      expect(calcSafety(t('s', 6), state)[0].label).not.toBe('safe')
+    })
+  })
+
   // ─────── 複数リーチ相手
   describe('複数リーチ相手', () => {
     it('各相手ごとに結果を返す', () => {

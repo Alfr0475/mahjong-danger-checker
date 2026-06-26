@@ -86,10 +86,12 @@ function calcSafetyLabel(
   tile: Tile,
   opponent: OpponentData,
   visible: VisibleTileCount,
+  postRiichiOtherSafe: Set<string> = new Set(),
 ): SafetyLabel {
-  // 1. 現物（鳴かれて取り除かれた牌も含む）
+  // 1. 現物（自分の捨て牌・鳴かれた牌、およびリーチ後に他者が捨てた牌も含む）
+  const key = tileKey(tile)
   const allDiscarded = [...opponent.discards, ...opponent.calledDiscards]
-  if (allDiscarded.some(d => tileKey(d) === tileKey(tile))) return 'safe'
+  if (allDiscarded.some(d => tileKey(d) === key) || postRiichiOtherSafe.has(key)) return 'safe'
 
   const { suit, number: n } = tile
 
@@ -160,6 +162,22 @@ function labelToReason(label: SafetyLabel, positionLabel: string): string {
   return `${positionLabel}（リーチ）への${labelName[label]}`
 }
 
+// リーチ後に他の対戦相手が捨てた牌は現物（フリテン原則）
+function getPostRiichiOtherDiscardKeys(riichiOpp: OpponentData, state: GameState): Set<string> {
+  if (riichiOpp.riichiDiscardIndex === null) return new Set()
+  // リーチ後に riichiOpp が何巡捨てたか = 他プレイヤーのポストリーチ巡数の近似値
+  const postRiichiTurns = riichiOpp.discards.length - riichiOpp.riichiDiscardIndex - 1
+  if (postRiichiTurns <= 0) return new Set()
+
+  const keys = new Set<string>()
+  for (const other of state.opponents) {
+    if (other.id === riichiOpp.id) continue
+    // 最後 postRiichiTurns 枚がリーチ後の捨て牌（近似）
+    other.discards.slice(-postRiichiTurns).forEach(t => keys.add(tileKey(t)))
+  }
+  return keys
+}
+
 export function calcRiichiSafety(
   tile: Tile,
   state: GameState,
@@ -169,7 +187,8 @@ export function calcRiichiSafety(
   if (riichiOpponents.length === 0) return []
 
   return riichiOpponents.map(opp => {
-    const label = calcSafetyLabel(tile, opp, visible)
+    const postRiichiOtherSafe = getPostRiichiOtherDiscardKeys(opp, state)
+    const label = calcSafetyLabel(tile, opp, visible, postRiichiOtherSafe)
     const posLabel = getPositionLabel(opp.id, state.settings.players)
     return {
       opponentId: opp.id,
