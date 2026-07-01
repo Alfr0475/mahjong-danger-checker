@@ -165,15 +165,17 @@ function labelToReason(label: SafetyLabel, positionLabel: string): string {
 // リーチ後に他の対戦相手が捨てた牌は現物（フリテン原則）
 function getPostRiichiOtherDiscardKeys(riichiOpp: OpponentData, state: GameState): Set<string> {
   if (riichiOpp.riichiDiscardIndex === null) return new Set()
-  // リーチ後に riichiOpp が何巡捨てたか = 他プレイヤーのポストリーチ巡数の近似値
-  const postRiichiTurns = riichiOpp.discards.length - riichiOpp.riichiDiscardIndex - 1
-  if (postRiichiTurns <= 0) return new Set()
+
+  // riichiDiscardIndex はリーチ宣言巡のインデックス。
+  // 他プレイヤーもほぼ同巡数捨てているため、index+1 以降を固定カットオフとして使う。
+  // スライディングウィンドウではなく固定カットオフにすることで、
+  // 一度現物になった牌が後の手番で外れる問題を防ぐ。
+  const cutoff = riichiOpp.riichiDiscardIndex + 1
 
   const keys = new Set<string>()
   for (const other of state.opponents) {
     if (other.id === riichiOpp.id) continue
-    // 最後 postRiichiTurns 枚がリーチ後の捨て牌（近似）
-    other.discards.slice(-postRiichiTurns).forEach(t => keys.add(tileKey(t)))
+    other.discards.slice(cutoff).forEach(t => keys.add(tileKey(t)))
   }
   return keys
 }

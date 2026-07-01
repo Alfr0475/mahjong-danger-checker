@@ -64,13 +64,15 @@ describe('calcRiichiSafety', () => {
   describe('ノーチャンスチェック', () => {
     function makeFourVisible8p() {
       // visible(8p) = 4: myHand x2 + opp B discards x2
+      // A declares riichi on 3rd discard (index=2) so B's 2 discards are pre-riichi
+      // (cutoff = 2+1=3, B.discards.slice(3) = [])
       return makeState({
         myHand: [t('p', 8), t('p', 8)],
         opponents: [
           makeOpp('A', {
             isRiichi: true,
-            riichiDiscardIndex: 0,
-            discards: [t('m', 1)],
+            riichiDiscardIndex: 2,
+            discards: [t('m', 1), t('m', 2), t('m', 3)],
           }),
           makeOpp('B', { discards: [t('p', 8), t('p', 8)] }),
           makeOpp('C'),
